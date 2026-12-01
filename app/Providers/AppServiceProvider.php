@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +22,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (app()->environment('production') && ! app()->runningInConsole()) {
+            $flagPath = storage_path('app/.db_bootstrapped');
+            if (! file_exists($flagPath)) {
+                try {
+                    if (! Schema::hasTable('users')) {
+                        Artisan::call('migrate', ['--force' => true]);
+                        Artisan::call('db:seed', ['--force' => true]);
+                        Artisan::call('db:seed', ['--class' => 'WorldPortSeeder', '--force' => true]);
+                    }
+                    @file_put_contents($flagPath, now()->toIso8601String());
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            }
+        }
     }
 }
