@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SIFTRA Logistics') — Platform Pelacakan Pengiriman Global</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/siftra-logo.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -12,15 +13,15 @@
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
 <div class="min-h-screen flex flex-col md:flex-row">
-    <!-- Sidebar (Zinc 900 + Rose 600 matching Landing Page) -->
-    <aside class="w-full md:w-64 bg-zinc-900 text-zinc-100 flex-shrink-0 flex flex-col">
+    <!-- Sidebar (Sticky on desktop so Keluar & Nama Akun always stay visible) -->
+    <aside class="w-full md:w-64 bg-zinc-900 text-zinc-100 flex-shrink-0 flex flex-col md:sticky md:top-0 md:h-screen">
         <a href="{{ route('landing') }}" class="px-4 py-4 border-b border-zinc-800 block hover:bg-zinc-800/40 transition">
             <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-center shadow-sm">
                 <img src="{{ asset('images/siftra-logo.png') }}" alt="SIFTRA Logistics" class="h-9 w-auto object-contain">
             </div>
         </a>
 
-        <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
+        <nav class="flex-1 px-3 py-4 space-y-1 text-sm overflow-y-auto">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {{ request()->routeIs('dashboard') ? 'bg-rose-600 text-white font-semibold shadow-sm' : 'text-zinc-300 hover:bg-zinc-800' }} transition">
                 <span>Dasbor</span>
             </a>
