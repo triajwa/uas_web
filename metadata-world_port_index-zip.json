@@ -1,0 +1,15 @@
+{
+    "created": "2019-12-01T20:05:45.053307",
+    "description": "ESRI Shapefile",
+    "format": "SHP",
+    "download_url": "https://data.humdata.org/dataset/3f976f27-2566-4ea7-b29e-7fc6ebc90aab/resource/060abaf3-8c9f-4df4-b7e3-5335a15c6247/download/world_port_index.zip",
+    "id": "060abaf3-8c9f-4df4-b7e3-5335a15c6247",
+    "last_modified": "2019-12-01T20:05:44.533859",
+    "metadata_modified": "2025-04-08T19:30:51.060641",
+    "microdata": false,
+    "dataset_id": "3f976f27-2566-4ea7-b29e-7fc6ebc90aab",
+    "resource_type": "file.upload",
+    "name": "world_port_index.zip",
+    "mimetype": "application/zip",
+    "size": "589.5K"
+}
