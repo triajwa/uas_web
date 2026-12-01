@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'CargoTrace') — Platform Pelacakan Pengiriman Global</title>
+    <title>@yield('title', 'SIFTRA Logistics') — Platform Pelacakan Pengiriman Global</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -14,11 +14,9 @@
 <div class="min-h-screen flex flex-col md:flex-row">
     <!-- Sidebar (Zinc 900 + Rose 600 matching Landing Page) -->
     <aside class="w-full md:w-64 bg-zinc-900 text-zinc-100 flex-shrink-0 flex flex-col">
-        <a href="{{ route('landing') }}" class="px-6 py-5 border-b border-zinc-800 flex items-center gap-3 hover:bg-zinc-800/40 transition">
-            <div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center font-extrabold text-white shadow-sm">CT</div>
-            <div>
-                <div class="font-bold text-base tracking-tight text-white">CARGOTRACE</div>
-                <div class="text-[11px] text-zinc-400">Visibilitas Pengiriman</div>
+        <a href="{{ route('landing') }}" class="px-4 py-4 border-b border-zinc-800 block hover:bg-zinc-800/40 transition">
+            <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-center shadow-sm">
+                <img src="{{ asset('images/siftra-logo.png') }}" alt="SIFTRA Logistics" class="h-9 w-auto object-contain">
             </div>
         </a>
 

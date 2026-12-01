@@ -3,18 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — CargoTrace</title>
+    <title>Masuk — SIFTRA Logistics</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
 <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 p-8 space-y-6">
     <div class="flex items-center justify-between">
-        <a href="{{ route('landing') }}" class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">CT</div>
-            <div>
-                <h1 class="text-xl font-bold text-slate-900 tracking-tight">CARGOTRACE</h1>
-                <p class="text-xs text-slate-500">Platform Pelacakan Pengiriman Global</p>
-            </div>
+        <a href="{{ route('landing') }}" class="flex items-center">
+            <img src="{{ asset('images/siftra-logo.png') }}" alt="SIFTRA Logistics" class="h-11 w-auto object-contain">
         </a>
         <a href="{{ route('landing') }}" class="text-xs text-slate-400 hover:text-rose-600 font-medium">&larr; Beranda</a>
     </div>

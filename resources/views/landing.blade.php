@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CargoTrace — Platform Visibilitas & Pelacakan Pengiriman Global</title>
+    <title>SIFTRA Logistics — Platform Visibilitas & Pelacakan Pengiriman Global</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
@@ -12,8 +12,7 @@
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">CT</div>
-            <span class="font-bold text-lg tracking-tight text-slate-900">CARGOTRACE</span>
+            <img src="{{ asset('images/siftra-logo.png') }}" alt="SIFTRA Logistics" class="h-10 w-auto object-contain">
         </a>
 
         <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-slate-600 uppercase tracking-wider">
@@ -239,7 +238,7 @@
 
             <div class="lg:col-span-7 relative overflow-hidden rounded-3xl bg-slate-50 border border-slate-200 p-7 sm:p-8">
                 <div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-rose-500/20 blur-2xl"></div>
-                <h3 class="text-lg font-bold text-slate-900 mb-5">Proses End-to-End CargoTrace</h3>
+                <h3 class="text-lg font-bold text-slate-900 mb-5">Proses End-to-End SIFTRA Logistics</h3>
                 <ul class="space-y-4 text-sm text-slate-700 relative z-10">
                     <li class="flex items-start gap-3">
                         <span class="mt-1.5 w-2 h-2 rounded-full bg-rose-600 flex-shrink-0"></span>
@@ -289,7 +288,7 @@
 </section>
 
 <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs">
-    &copy; {{ date('Y') }} CargoTrace &mdash; Global Shipment Visibility & Tracking Platform (Web Programming 2 UAS Project)
+    &copy; {{ date('Y') }} SIFTRA Logistics &mdash; Global Shipment Visibility & Tracking Platform (Powered by CargoTrace)
 </footer>
 
 </body>

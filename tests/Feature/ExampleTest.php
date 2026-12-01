@@ -17,7 +17,7 @@ class ExampleTest extends TestCase
 
     public function test_root_renders_landing_page_and_login_renders(): void
     {
-        $this->get('/')->assertStatus(200)->assertSee('CARGOTRACE');
+        $this->get('/')->assertStatus(200)->assertSee('SIFTRA');
         $this->get('/login')->assertStatus(200);
     }
 
