@@ -13,7 +13,7 @@
             </div>
             <form method="GET" action="{{ route('locations.index') }}" class="flex gap-2 text-sm">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari pelabuhan, kota, negara..."
-                       class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-56">
+                       class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-full sm:w-56">
                 <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">Cari</button>
                 @if(request('search'))
                     <a href="{{ route('locations.index') }}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-600">Reset</a>

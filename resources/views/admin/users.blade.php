@@ -6,6 +6,7 @@
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
@@ -43,6 +44,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm h-fit">

@@ -32,21 +32,37 @@
                 <a href="{{ route('register') }}" class="hidden sm:inline-block px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-rose-600 transition">
                     Daftar
                 </a>
-                <a href="{{ route('login') }}" class="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold uppercase tracking-wide shadow-sm transition">
-                    Masuk Sistem
+                <a href="{{ route('login') }}" class="px-4 sm:px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold uppercase tracking-wide shadow-sm transition">
+                    Masuk
                 </a>
             @endauth
+            <button type="button" onclick="document.getElementById('mobileLandingNav').classList.toggle('hidden')"
+                    class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Menu">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
         </div>
+    </div>
+    <!-- Mobile Nav -->
+    <div id="mobileLandingNav" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-xs font-semibold text-slate-700 uppercase tracking-wider">
+        <a href="#tentang" onclick="document.getElementById('mobileLandingNav').classList.add('hidden')" class="block py-1.5 hover:text-rose-600">Tentang</a>
+        <a href="#fitur" onclick="document.getElementById('mobileLandingNav').classList.add('hidden')" class="block py-1.5 hover:text-rose-600">Fitur</a>
+        <a href="#alur" onclick="document.getElementById('mobileLandingNav').classList.add('hidden')" class="block py-1.5 hover:text-rose-600">Alur Proses</a>
+        <a href="#mitra" onclick="document.getElementById('mobileLandingNav').classList.add('hidden')" class="block py-1.5 hover:text-rose-600">Kurir & Data</a>
+        @guest
+            <a href="{{ route('register') }}" class="block py-1.5 text-rose-600">Daftar Akun Pelanggan</a>
+        @endguest
     </div>
 </header>
 
 <!-- Hero Section -->
-<section id="tentang" class="relative overflow-hidden bg-white pt-10 pb-14">
+<section id="tentang" class="relative overflow-hidden bg-white pt-8 sm:pt-10 pb-12 sm:pb-14">
     <!-- Background Image + Left White Fade Overlay (matching reference style) -->
     <div class="absolute inset-0 z-0">
         <img src="{{ asset('images/hero-port.jpg') }}" alt="Pelabuhan Kontainer CargoTrace"
              class="w-full h-full object-cover object-center lg:object-right">
-        <div class="absolute inset-0 bg-gradient-to-r from-white via-white/95 via-45% to-white/10"></div>
+        <div class="absolute inset-0 bg-gradient-to-b sm:bg-gradient-to-r from-white/95 via-white/90 sm:via-45% to-white/40 sm:to-white/10"></div>
         <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-100 to-transparent"></div>
     </div>
 
