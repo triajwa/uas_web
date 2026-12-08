@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Location;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -29,9 +30,20 @@ class AppServiceProvider extends ServiceProvider
                     if (! Schema::hasTable('users')) {
                         Artisan::call('migrate', ['--force' => true]);
                         Artisan::call('db:seed', ['--force' => true]);
-                        Artisan::call('db:seed', ['--class' => 'WorldPortSeeder', '--force' => true]);
                     }
                     @file_put_contents($flagPath, now()->toIso8601String());
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            }
+
+            $portsFlagPath = storage_path('app/.ports_bootstrapped');
+            if (! file_exists($portsFlagPath)) {
+                try {
+                    if (Schema::hasTable('locations') && Location::query()->count() < 100) {
+                        Artisan::call('db:seed', ['--class' => 'WorldPortSeeder', '--force' => true]);
+                    }
+                    @file_put_contents($portsFlagPath, now()->toIso8601String());
                 } catch (Throwable $e) {
                     report($e);
                 }

@@ -9,7 +9,7 @@ class WorldPortSeeder extends Seeder
 {
     public function run(): void
     {
-        $path = storage_path('app/world_ports.json');
+        $path = database_path('seeders/data/world_ports.json');
         if (! file_exists($path)) {
             $this->command?->warn("World ports file not found at {$path}.");
             return;
