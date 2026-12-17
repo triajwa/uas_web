@@ -257,7 +257,19 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
-        <h2 class="text-sm font-semibold text-slate-800">Daftar Barang Kargo</h2>
+        @php $totalDeclaredUsd = (float) $shipment->items->sum('declared_value_usd'); @endphp
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-800">Daftar Barang Kargo</h2>
+            @if($totalDeclaredUsd > 0)
+                <button type="button" onclick="convertCargoValue({{ $totalDeclaredUsd }})"
+                        class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-[11px] font-semibold text-slate-600 transition">
+                    Konversi Nilai (${{ number_format($totalDeclaredUsd, 2) }})
+                </button>
+            @endif
+        </div>
+        @if($totalDeclaredUsd > 0)
+            <div id="cargoCurrencyConversion" class="hidden rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs text-slate-600"></div>
+        @endif
         <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-slate-500 uppercase">
                 <tr>
@@ -342,6 +354,30 @@
     }
     if (bounds.length > 0) {
         map.fitBounds(bounds, { padding: [30, 30] });
+    }
+
+    async function convertCargoValue(usdAmount) {
+        const box = document.getElementById('cargoCurrencyConversion');
+        if (!box) return;
+        box.classList.remove('hidden');
+        box.textContent = 'Mengambil kurs mata uang terkini...';
+        try {
+            const res = await fetch(`{{ route('external.currency') }}?base=USD&symbols=IDR,EUR,SGD&amount=${encodeURIComponent(usdAmount)}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const json = await res.json();
+            if (!res.ok) {
+                box.textContent = json.message || 'Gagal mengonversi nilai kargo.';
+                return;
+            }
+            const r = json.data.rates || {};
+            const idr = Number(r.IDR || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+            const eur = Number(r.EUR || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+            const sgd = Number(r.SGD || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+            box.textContent = `Estimasi (${json.data.date}): Rp ${idr} • € ${eur} • S$ ${sgd}`;
+        } catch (err) {
+            box.textContent = 'Gagal terhubung ke layanan kurs mata uang.';
+        }
     }
 </script>
 @endpush

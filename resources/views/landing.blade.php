@@ -220,6 +220,8 @@
             <span class="text-slate-500 font-medium mr-2">Kemampuan Tambahan:</span>
             <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">REST API (Sanctum)</span>
             <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">Auto-Geocode Nominatim</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">Kurs Mata Uang (Frankfurter)</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">Berita Logistik (News RSS)</span>
             <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">Audit Log Sistem</span>
             <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700">Notifikasi Pelanggan</span>
         </div>

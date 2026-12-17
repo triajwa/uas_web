@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -138,5 +139,219 @@ class ExternalIntegrationService
             95, 96, 99 => 'Thunderstorm',
             default => 'Variable conditions',
         };
+    }
+
+    /**
+     * Fetch exchange rates and optional currency conversion using Frankfurter API.
+     *
+     * @param  array<int, string>  $symbols
+     * @return array{ok: bool, data?: array<string, mixed>, error?: string}
+     */
+    public function getCurrencyRates(
+        string $base = 'USD',
+        array $symbols = ['IDR', 'EUR', 'SGD', 'GBP', 'JPY', 'CNY', 'MYR'],
+        float $amount = 1.0,
+    ): array {
+        $baseUrl = rtrim((string) config('services.frankfurter.base_url'), '/');
+        $timeout = (int) config('services.frankfurter.timeout', 5);
+        $baseCurrency = strtoupper(trim($base)) ?: 'USD';
+        $normalizedAmount = $amount > 0 ? $amount : 1.0;
+
+        $targetSymbols = array_values(array_unique(array_filter(
+            array_map(static fn (string $code): string => strtoupper(trim($code)), $symbols),
+            static fn (string $code): bool => $code !== '' && $code !== $baseCurrency,
+        )));
+
+        if ($targetSymbols === []) {
+            return [
+                'ok' => true,
+                'data' => [
+                    'base' => $baseCurrency,
+                    'amount' => $normalizedAmount,
+                    'date' => now()->toDateString(),
+                    'rates' => [$baseCurrency => round($normalizedAmount, 4)],
+                    'unit_rates' => [$baseCurrency => 1.0],
+                    'provider' => 'Frankfurter (ECB)',
+                ],
+            ];
+        }
+
+        try {
+            $response = Http::timeout($timeout)
+                ->retry(1, 200)
+                ->acceptJson()
+                ->get("{$baseUrl}/latest", [
+                    'base' => $baseCurrency,
+                    'symbols' => implode(',', $targetSymbols),
+                    'amount' => $normalizedAmount,
+                ]);
+
+            if (! $response->successful()) {
+                return [
+                    'ok' => false,
+                    'error' => "Currency service returned HTTP {$response->status()}.",
+                ];
+            }
+
+            $json = $response->json();
+            $rawRates = $json['rates'] ?? null;
+
+            if (! is_array($rawRates) || $rawRates === []) {
+                return [
+                    'ok' => false,
+                    'error' => 'Currency service returned empty exchange rates.',
+                ];
+            }
+
+            $rates = [];
+            $unitRates = [];
+
+            foreach ($rawRates as $code => $value) {
+                $numericValue = (float) $value;
+                $rates[(string) $code] = round($numericValue, 4);
+                $unitRates[(string) $code] = round($numericValue / $normalizedAmount, 6);
+            }
+
+            return [
+                'ok' => true,
+                'data' => [
+                    'base' => $json['base'] ?? $baseCurrency,
+                    'amount' => (float) ($json['amount'] ?? $normalizedAmount),
+                    'date' => $json['date'] ?? now()->toDateString(),
+                    'rates' => $rates,
+                    'unit_rates' => $unitRates,
+                    'provider' => 'Frankfurter (ECB)',
+                ],
+            ];
+        } catch (Throwable $e) {
+            return [
+                'ok' => false,
+                'error' => 'Currency service is currently unreachable or timed out.',
+            ];
+        }
+    }
+
+    /**
+     * Fetch logistics, port, or trade news headlines from Google News RSS.
+     *
+     * @return array{ok: bool, data?: array<string, mixed>, error?: string}
+     */
+    public function getNews(string $query = '', int $limit = 6): array
+    {
+        $baseUrl = rtrim((string) config('services.news.base_url'), '/');
+        $timeout = (int) config('services.news.timeout', 5);
+        $language = (string) config('services.news.language', 'id');
+        $country = (string) config('services.news.country', 'ID');
+        $searchQuery = trim($query) !== ''
+            ? trim($query)
+            : (string) config('services.news.default_query', 'logistik pelabuhan pengiriman kargo');
+        $maxItems = max(1, min($limit, 20));
+
+        try {
+            $response = Http::timeout($timeout)
+                ->retry(1, 200)
+                ->withHeaders([
+                    'User-Agent' => (string) config('services.nominatim.user_agent', 'CargoTrace-UAS-Project/1.0'),
+                    'Accept' => 'application/rss+xml, application/xml, text/xml',
+                ])
+                ->get("{$baseUrl}/search", [
+                    'q' => $searchQuery,
+                    'hl' => $language,
+                    'gl' => $country,
+                    'ceid' => "{$country}:{$language}",
+                ]);
+
+            if (! $response->successful()) {
+                return [
+                    'ok' => false,
+                    'error' => "News service returned HTTP {$response->status()}.",
+                ];
+            }
+
+            $body = trim($response->body());
+            if ($body === '') {
+                return [
+                    'ok' => false,
+                    'error' => 'News service returned an empty feed.',
+                ];
+            }
+
+            $previousLibxmlState = libxml_use_internal_errors(true);
+            $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NOCDATA);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousLibxmlState);
+
+            if ($xml === false || ! isset($xml->channel->item)) {
+                return [
+                    'ok' => false,
+                    'error' => 'News service returned an invalid RSS response.',
+                ];
+            }
+
+            $articles = [];
+            foreach ($xml->channel->item as $item) {
+                if (count($articles) >= $maxItems) {
+                    break;
+                }
+
+                $rawTitle = trim((string) $item->title);
+                $link = trim((string) $item->link);
+                $source = trim((string) $item->source);
+                $pubDateRaw = trim((string) $item->pubDate);
+
+                if ($rawTitle === '' || $link === '') {
+                    continue;
+                }
+
+                if ($source !== '' && str_ends_with($rawTitle, " - {$source}")) {
+                    $title = trim(substr($rawTitle, 0, -strlen(" - {$source}")));
+                } else {
+                    $title = $rawTitle;
+                }
+
+                $publishedAt = null;
+                $publishedHuman = $pubDateRaw !== '' ? $pubDateRaw : null;
+
+                if ($pubDateRaw !== '') {
+                    try {
+                        $parsed = Carbon::parse($pubDateRaw)->setTimezone(config('app.timezone', 'UTC'));
+                        $publishedAt = $parsed->toIso8601String();
+                        $publishedHuman = $parsed->format('d M Y H:i');
+                    } catch (Throwable) {
+                        // Keep raw timestamp string when upstream pubDate cannot be parsed.
+                    }
+                }
+
+                $articles[] = [
+                    'title' => $title,
+                    'url' => $link,
+                    'source' => $source !== '' ? $source : (parse_url($link, PHP_URL_HOST) ?: 'News'),
+                    'published_at' => $publishedAt,
+                    'published_human' => $publishedHuman,
+                ];
+            }
+
+            if ($articles === []) {
+                return [
+                    'ok' => false,
+                    'error' => "No news articles found for '{$searchQuery}'.",
+                ];
+            }
+
+            return [
+                'ok' => true,
+                'data' => [
+                    'query' => $searchQuery,
+                    'count' => count($articles),
+                    'articles' => $articles,
+                    'provider' => 'Google News RSS',
+                ],
+            ];
+        } catch (Throwable $e) {
+            return [
+                'ok' => false,
+                'error' => 'News service is currently unreachable or timed out.',
+            ];
+        }
     }
 }

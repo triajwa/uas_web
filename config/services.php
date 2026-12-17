@@ -46,4 +46,17 @@ return [
         'timeout' => (int) env('EXTERNAL_API_TIMEOUT', 5),
     ],
 
+    'frankfurter' => [
+        'base_url' => env('CURRENCY_API_BASE_URL', 'https://api.frankfurter.dev/v1'),
+        'timeout' => (int) env('EXTERNAL_API_TIMEOUT', 5),
+    ],
+
+    'news' => [
+        'base_url' => env('NEWS_API_BASE_URL', 'https://news.google.com/rss'),
+        'default_query' => env('NEWS_DEFAULT_QUERY', 'logistik pelabuhan pengiriman kargo'),
+        'language' => env('NEWS_LANGUAGE', 'id'),
+        'country' => env('NEWS_COUNTRY', 'ID'),
+        'timeout' => (int) env('EXTERNAL_API_TIMEOUT', 5),
+    ],
+
 ];

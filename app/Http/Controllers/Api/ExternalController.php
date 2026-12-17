@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CurrencyLookupRequest;
+use App\Http\Requests\NewsLookupRequest;
 use App\Services\ExternalIntegrationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,15 +19,10 @@ class ExternalController extends Controller
             'query' => ['required', 'string', 'min:2', 'max:150'],
         ]);
 
-        $result = $this->externalService->geocode($validated['query']);
-
-        if (! $result['ok']) {
-            return response()->json([
-                'message' => $result['error'] ?? 'Geocoding failed.',
-            ], 502);
-        }
-
-        return response()->json(['data' => $result['data']]);
+        return $this->toJsonResponse(
+            $this->externalService->geocode($validated['query']),
+            'Geocoding failed.',
+        );
     }
 
     public function weather(Request $request): JsonResponse
@@ -35,14 +32,46 @@ class ExternalController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
-        $result = $this->externalService->getWeather(
-            (float) $validated['latitude'],
-            (float) $validated['longitude'],
+        return $this->toJsonResponse(
+            $this->externalService->getWeather(
+                (float) $validated['latitude'],
+                (float) $validated['longitude'],
+            ),
+            'Weather lookup failed.',
         );
+    }
 
+    public function currency(CurrencyLookupRequest $request): JsonResponse
+    {
+        return $this->toJsonResponse(
+            $this->externalService->getCurrencyRates(
+                $request->baseCurrency(),
+                $request->targetSymbols(),
+                $request->amountValue(),
+            ),
+            'Currency lookup failed.',
+        );
+    }
+
+    public function news(NewsLookupRequest $request): JsonResponse
+    {
+        return $this->toJsonResponse(
+            $this->externalService->getNews(
+                $request->searchQuery(),
+                $request->resultLimit(),
+            ),
+            'News lookup failed.',
+        );
+    }
+
+    /**
+     * @param  array{ok: bool, data?: array<string, mixed>, error?: string}  $result
+     */
+    private function toJsonResponse(array $result, string $fallbackError): JsonResponse
+    {
         if (! $result['ok']) {
             return response()->json([
-                'message' => $result['error'] ?? 'Weather lookup failed.',
+                'message' => $result['error'] ?? $fallbackError,
             ], 502);
         }
 

@@ -4,17 +4,22 @@ use App\Http\Controllers\Web\AdminController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CarrierController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\ExternalController;
 use App\Http\Controllers\Web\LocationController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\ShipmentController;
+use App\Models\Carrier;
+use App\Models\Location;
+use App\Models\Shipment;
+use App\Services\EtaService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $stats = [
-        'locations' => \App\Models\Location::count(),
-        'carriers' => \App\Models\Carrier::count(),
-        'shipments' => \App\Models\Shipment::count(),
-        'threshold' => app(\App\Services\EtaService::class)->getDelayThresholdHours(),
+        'locations' => Location::count(),
+        'carriers' => Carrier::count(),
+        'shipments' => Shipment::count(),
+        'threshold' => app(EtaService::class)->getDelayThresholdHours(),
     ];
 
     return view('landing', compact('stats'));
@@ -59,6 +64,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/carriers', [CarrierController::class, 'index'])->name('carriers.index');
     Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
     Route::get('/locations/weather', [LocationController::class, 'weather'])->name('locations.weather');
+
+    // External Currency & News Feeds
+    Route::get('/external/currency', [ExternalController::class, 'currency'])->name('external.currency');
+    Route::get('/external/news', [ExternalController::class, 'news'])->name('external.news');
 
     Route::middleware('role:admin')->group(function () {
         Route::post('/carriers', [CarrierController::class, 'store'])->name('carriers.store');

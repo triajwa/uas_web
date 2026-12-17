@@ -134,6 +134,28 @@
             ],
             "url": "{{base_url}}/external/weather?latitude=-6.1025&longitude=106.8833"
           }
+        },
+        {
+          "name": "Currency Rates & Converter",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/external/currency?base=USD&symbols=IDR,EUR,SGD&amount=100"
+          }
+        },
+        {
+          "name": "Logistics News Feed",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/external/news?query=logistik+pelabuhan&limit=5"
+          }
         }
       ]
     }

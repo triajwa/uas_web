@@ -50,7 +50,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/carriers', [CarrierController::class, 'index']);
     Route::get('/locations', [LocationController::class, 'index']);
 
-    // External API Integrations (Geocoding & Weather)
+    // External API Integrations (Geocoding, Weather, Currency & News)
     Route::get('/external/geocode', [ExternalController::class, 'geocode']);
     Route::get('/external/weather', [ExternalController::class, 'weather']);
+    Route::get('/external/currency', [ExternalController::class, 'currency']);
+    Route::get('/external/news', [ExternalController::class, 'news']);
 });
